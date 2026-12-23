@@ -2,7 +2,7 @@
 
 `orbit-secrets-gcp` implements the provider-neutral async `SecretProvider` contract from `orbit-secrets`. It owns the SecretManagerServiceAsyncClient, provider-specific identity, finite request timeout, bounded concurrency, safe error mapping, and client cleanup.
 
-**Status:** unpublished v0.1.0-alpha adapter review candidate. Unit tests use fake clients; no live credentials or production cloud service are required for tests.
+**Status:** unpublished v0.1.0-alpha adapter review candidate. It supports Python 3.11 through 3.14. Unit tests use fake clients; no live credentials or production cloud service are required for tests.
 
 ## Install
 
@@ -32,7 +32,7 @@ SecretReference.name must be `projects/{project}/secrets/{secret}`. An explicit 
 
 Use Application Default Credentials, preferably workload identity. Do not pass long-lived credentials in source, CLI arguments, or application config. Requests have finite timeout and concurrency bounds. The adapter never caches resolved secret values, follows provider identity fallback only as defined by the official SDK, and never includes raw SDK messages, request bodies, or secret values in Orbit exceptions. Cancellation propagates.
 
-`aclose()` stops new requests, drains active calls, and closes the client (and Azure credential where applicable). Register application shutdown to await it. Never log the returned value. Python cannot guarantee secret-memory zeroization.
+`aclose()` stops new requests, drains active calls, and closes the client. Register application shutdown to await it. Never log the returned value. Python cannot guarantee secret-memory zeroization.
 
 ## Verification
 
