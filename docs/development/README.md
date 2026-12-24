@@ -12,3 +12,26 @@ python -m build
 ```
 
 Declare the SDK dependency range tested in CI. Fake clients establish adapter logic only; they do not establish cloud service compatibility or IAM policy correctness.
+
+## Release readiness
+
+Before publishing a release, verify the exact source revision, dependency set, and built artifacts:
+
+- Require the hosted Python 3.11–3.14 matrix, dependency audit, and wheel/source builds to pass on
+  the candidate commit. Inspect distribution contents and runtime dependencies; editable installs
+  alone do not validate packaging.
+- Check the supported `google-cloud-secret-manager` and `google-auth` versions against the async
+  access and client lifecycle APIs used by this adapter. Keep SDK compatibility evidence aligned
+  with package dependency bounds.
+- Preserve fake-backed coverage for resource-name validation, latest and explicit positive version
+  access, byte payload and version extraction, sanitized provider failures, timeout/concurrency
+  bounds, cancellation, active-call draining, and repeated shutdown. These checks do not establish
+  Secret Manager service behavior or IAM policy.
+- Verify Application Default Credentials and workload identity guidance, narrowly scoped secret
+  version access, project/resource configuration, finite requests, and shutdown ownership. Keep
+  secret payloads and raw provider responses out of logs, test artifacts, and release notes.
+- Confirm changelog, supported Python range, package metadata, and alpha status agree with the
+  release candidate. Distinguish fake-backed CI from live GCP evidence.
+
+Optional live validation must use a dedicated non-production project and one synthetic secret
+version with read-only access. Never use production secrets or record secret payloads in CI output.
