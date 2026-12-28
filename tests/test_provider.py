@@ -21,6 +21,7 @@ from orbit_secrets import (
     SecretNotFoundError,
     SecretReference,
     SecretUnavailableError,
+    SecretVersionNotFoundError,
 )
 
 from orbit_secrets_gcp import GCPSecretsConfig, GCPSecretsProvider
@@ -142,6 +143,32 @@ async def test_cancellation_releases_close_drain_and_closes_owned_client():
     await close
 
     assert client.closed
+
+
+@pytest.mark.asyncio
+async def test_pinned_not_found_and_provider_unavailable_are_classified() -> None:
+    class NotFound(Exception):
+        pass
+
+    provider = GCPSecretsProvider(
+        client_factory=lambda: FakeClient(error=NotFound("private resource details"))
+    )
+    with pytest.raises(SecretVersionNotFoundError) as caught:
+        await provider.resolve(SecretReference(name="projects/demo/secrets/orders", version="12"))
+    assert "private resource details" not in str(caught.value)
+    await provider.aclose()
+
+    class ServiceUnavailable(Exception):
+        pass
+
+    provider = GCPSecretsProvider(
+        client_factory=lambda: FakeClient(error=ServiceUnavailable("private endpoint detail"))
+    )
+    with pytest.raises(SecretUnavailableError) as caught:
+        await provider.resolve(SecretReference(name="projects/demo/secrets/orders"))
+    assert caught.value.retryable
+    assert "private endpoint detail" not in str(caught.value)
+    await provider.aclose()
 
 
 @pytest.mark.asyncio
