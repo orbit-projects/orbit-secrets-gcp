@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add an opt-in live Secret Manager read check using the real async SDK and a dedicated test secret.
+
 - Verify wheel and source distribution installation and imports in CI.
 - Clarify client ownership and cover pinned-version and retryable provider error mapping.
 

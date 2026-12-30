@@ -39,3 +39,12 @@ Before publishing a release, verify the exact source revision, dependency set, a
 
 Optional live validation must use a dedicated non-production project and one synthetic secret
 version with read-only access. Never use production secrets or record secret payloads in CI output.
+
+## Live Google Cloud check
+
+The opt-in live test calls Secret Manager through the real async GAPIC client and Application
+Default Credentials. Set `ORBIT_SECRETS_RUN_LIVE_TESTS=1` and
+`ORBIT_GCP_SECRETS_TEST_SECRET_NAME` to a dedicated synthetic secret resource in a non-production
+project. Optionally set `ORBIT_GCP_SECRETS_TEST_VERSION` to pin a positive version number. Grant the
+workload identity read access only to the required secret/version. The check reads twice and asserts
+version metadata; it never prints or asserts secret contents.
